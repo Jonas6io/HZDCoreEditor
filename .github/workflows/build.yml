@@ -1,0 +1,24 @@
+name: build
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 6.0.x
+
+      # Self-contained: no .NET runtime needs to be installed in Wine.
+      - name: Publish HZDCoreTools
+        run: dotnet publish HZDCoreTools -c Release -r win-x64 --self-contained true -o out/HZDCoreTools /p:DebugType=None /p:DebugSymbols=false
+
+      - name: Publish HZDCoreRepack
+        run: dotnet publish HZDCoreRepack -c Release -r win-x64 --self-contained true -o out/HZDCoreRepack /p:DebugType=None /p:DebugSymbols=false
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HZDCoreEditor-tools
+          path: out/
